@@ -1067,7 +1067,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'go', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'go', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'yaml', 'latex' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -1147,8 +1147,18 @@ do
     -- Markdown rendering
   vim.pack.add { 'https://github.com/OXY2DEV/markview.nvim' }
   require('markview').setup {
-    preview = { icon_provider = 'mini' },
+    preview = {
+      icon_provider = 'mini',
+    },
   }
+  vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'markdown',
+    callback = function(ev)
+      local map = function(lhs, cmd, desc) vim.keymap.set('n', lhs, '<Cmd>Markview ' .. cmd .. '<CR>', { buf = ev.buf, desc = desc }) end
+      map('<leader>tm', 'toggle', '[T]oggle [M]arkview')
+      map('<leader>ts', 'splitToggle', '[T]oggle Markview [S]plit')
+    end,
+  })
 
   -- vim-fugitive and it's keymap
   vim.pack.add { 'https://github.com/tpope/vim-fugitive' }
