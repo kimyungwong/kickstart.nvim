@@ -1149,6 +1149,7 @@ do
   require('markview').setup {
     preview = {
       icon_provider = 'mini',
+      max_buf_lines = 5000, -- render whole files up to this size (slower on huge files)
     },
   }
   vim.api.nvim_create_autocmd('FileType', {
