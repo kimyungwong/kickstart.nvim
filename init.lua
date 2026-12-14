@@ -1144,14 +1144,19 @@ do
   require('treesitter-context').setup { max_lines = 3 }
   vim.keymap.set('n', '[C', function() require('treesitter-context').go_to_context() end, { desc = 'Go to context' })
 
-    -- Markdown rendering
+  -- Markdown rendering
+  vim.g.markview_code_alpha = 0.1       -- code blocks
+  vim.g.markview_inline_code_alpha = 0  -- `inline code`
   vim.pack.add { 'https://github.com/OXY2DEV/markview.nvim' }
+  ---@diagnostic disable: missing-fields
   require('markview').setup {
     preview = {
       icon_provider = 'mini',
-      max_buf_lines = 5000, -- render whole files up to this size (slower on huge files)
+      max_buf_lines = 5000,
     },
+    markdown_inline = { inline_codes = { padding_left = '', padding_right = '' } },
   }
+  ---@diagnostic enable: missing-fields
   vim.api.nvim_create_autocmd('FileType', {
     pattern = 'markdown',
     callback = function(ev)
