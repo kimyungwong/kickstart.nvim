@@ -1144,6 +1144,12 @@ do
   require('treesitter-context').setup { max_lines = 3 }
   vim.keymap.set('n', '[C', function() require('treesitter-context').go_to_context() end, { desc = 'Go to context' })
 
+    -- Markdown rendering
+  vim.pack.add { 'https://github.com/OXY2DEV/markview.nvim' }
+  require('markview').setup {
+    preview = { icon_provider = 'mini' },
+  }
+
   -- vim-fugitive and it's keymap
   vim.pack.add { 'https://github.com/tpope/vim-fugitive' }
   vim.keymap.set('n', '<leader>gs', '<Cmd>Git<CR>', { desc = '[G]it [S]tatus' })
