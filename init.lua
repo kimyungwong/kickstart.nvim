@@ -958,6 +958,7 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
+      markdown = { "prettier" },
       -- go = { 'goimports' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
@@ -965,6 +966,9 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
+    },
+    formatters = {
+     prettier = { prepend_args = { "--prose-wrap", "always", "--print-width", "80" } },
     },
   }
 
