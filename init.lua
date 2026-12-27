@@ -439,6 +439,7 @@ do
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
+      { '<leader>d', group = '[D]ebug' },
     },
   }
 
@@ -1137,11 +1138,84 @@ do
   --  Here are some example plugins that I've included in the Kickstart repository.
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
-  -- require 'kickstart.plugins.debug'
+  require 'kickstart.plugins.debug'
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
   -- require 'kickstart.plugins.autopairs'
   require 'kickstart.plugins.neo-tree'
+
+  -- Remote Go debugging
+  do
+    local dap = require 'dap'
+
+    -- connect only, don't start a local dlv
+    dap.adapters.go_remote = function(cb, config)
+      cb { type = 'server', host = config.host or '127.0.0.1', port = config.port or 2345 }
+    end
+
+    local remote = {
+      type = 'go_remote',
+      name = 'Attach remote (2345)',
+      request = 'attach',
+      mode = 'remote',
+      port = 2345,
+      --substitutePath = {
+      --  { from = '${workspaceFolder}', to = '/root' }, -- edit this
+      --},
+    }
+
+    dap.configurations.go = dap.configurations.go or {}
+    table.insert(dap.configurations.go, remote)
+
+    local map = function(keys, fn, desc, mode)
+      vim.keymap.set(mode or 'n', keys, fn, { desc = 'Debug: ' .. desc })
+    end
+
+    -- Session
+    map('<leader>dd', dap.continue, 'Start / continue')
+    map('<leader>dr', function() dap.run(remote) end, 'Attach [R]emote Go')
+    map('<leader>dl', dap.run_last, 'Run [L]ast config')
+    map('<leader>dt', function() require('dap-go').debug_test() end, 'Debug nearest Go [T]est (local)')
+    map('<leader>dq', function() dap.disconnect { terminateDebuggee = false } end, '[Q]uit, keep remote dlv')
+
+    -- Stepping
+    map('<leader>di', dap.step_into, 'Step [I]nto')
+    map('<leader>dn', dap.step_over, 'Step over ([N]ext)')
+    map('<leader>do', dap.step_out, 'Step [O]ut')
+    map('<leader>dc', dap.run_to_cursor, 'Run to [C]ursor')
+
+    -- Inspect
+    map('<leader>de', function() require('dapui').eval() end, '[E]val under cursor / selection', { 'n', 'x' })
+    map('<leader>dk', dap.up, 'Stack frame up (caller)')
+    map('<leader>dj', dap.down, 'Stack frame down')
+    map('<leader>du', function() require('dapui').toggle() end, 'Toggle [U]I')
+
+    -- Breakpoints (<leader>b and <leader>B come from kickstart)
+    map('<leader>dx', dap.clear_breakpoints, 'Clear all breakpoints')
+    -- Logpoint (sign L) prints a message without stopping, so you don't need to add fmt.Println and rebuild. Put expressions in braces: user={user.Name} i={i}. The output appears in the REPL.
+    map('<leader>dp', function()
+      vim.ui.input({ prompt = 'Log message: ' }, function(msg)
+        if msg and msg ~= '' then dap.set_breakpoint(nil, nil, msg) end
+      end)
+    end, 'Set log[P]oint')
+    -- Hit-count breakpoint stops based on how often the line has run: == 100 stops on the 100th hit, and % 10 on every 10th.
+    map('<leader>dh', function()
+      vim.ui.input({ prompt = 'Hit condition (e.g. == 100, % 10): ' }, function(hit)
+        if hit and hit ~= '' then dap.set_breakpoint(nil, hit) end
+      end)
+    end, 'Set [H]it-count breakpoint')
+
+    -- Optional: arrow keys for stepping (replaces arrow movement in normal mode)
+    map('<Down>', dap.step_over, 'Step over')
+    map('<Right>', dap.step_into, 'Step into')
+    map('<Left>', dap.step_out, 'Step out')
+    map('<Up>', dap.continue, 'Continue')
+
+    -- Optional: remove kickstart's function keys
+    -- for _, key in ipairs { '<F1>', '<F2>', '<F3>', '<F5>', '<F7>' } do
+    --   vim.keymap.del('n', key)
+    -- end
+  end
 
   -- Sticky function signature (like VS Code sticky scroll)
   vim.pack.add { 'https://github.com/nvim-treesitter/nvim-treesitter-context' }
