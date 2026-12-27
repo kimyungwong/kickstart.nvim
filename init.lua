@@ -1205,11 +1205,23 @@ do
       end)
     end, 'Set [H]it-count breakpoint')
 
-    -- Optional: arrow keys for stepping (replaces arrow movement in normal mode)
-    map('<Down>', dap.step_over, 'Step over')
-    map('<Right>', dap.step_into, 'Step into')
-    map('<Left>', dap.step_out, 'Step out')
-    map('<Up>', dap.continue, 'Continue')
+    -- Arrow keys step only while a debug session is active
+    local arrow = function(key, fn, desc)
+      vim.keymap.set('n', key, function()
+        if dap.session() then
+          vim.schedule(fn)
+          return ''
+        end
+        return key
+      end, { expr = true, desc = 'Debug: ' .. desc .. ' (in session)' })
+    end
+    arrow('<Down>', dap.step_over, 'Step over')
+    arrow('<Right>', dap.step_into, 'Step into')
+    arrow('<Left>', dap.step_out, 'Step out')
+    arrow('<Up>', dap.continue, 'Continue')
+
+    -- REPL toggle, which is where logpoint output appears
+    map('<leader>dg', dap.repl.toggle, 'Toggle REPL')
 
     -- Optional: remove kickstart's function keys
     -- for _, key in ipairs { '<F1>', '<F2>', '<F3>', '<F5>', '<F7>' } do
