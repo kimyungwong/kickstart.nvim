@@ -1177,6 +1177,7 @@ do
     map('<leader>dl', dap.run_last, 'Run [L]ast config')
     map('<leader>dt', function() require('dap-go').debug_test() end, 'Debug nearest Go [T]est (local)')
     map('<leader>dq', function() dap.disconnect { terminateDebuggee = false } end, '[Q]uit, keep remote dlv')
+    map('<leader>dQ', dap.terminate, '[Q]uit and stop program')
 
     -- Stepping
     map('<leader>di', dap.step_into, 'Step [I]nto')
