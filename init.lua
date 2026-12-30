@@ -243,6 +243,16 @@ do
     vim.keymap.set('t', '<D-v>', '<C-\\><C-n>"+pi', { desc = 'Paste' })
   end
 
+  -- For Neovide: to accept Cmd-V at remote session
+  vim.api.nvim_create_autocmd("UIEnter", {
+    once = true,
+    callback = function()
+      if vim.g.neovide then
+        vim.keymap.set("c", "<D-v>", "<C-r>+", { noremap = true, desc = "Paste" })
+      end
+    end,
+  })
+
   -- TIP: Disable arrow keys in normal mode
   -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
   -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
